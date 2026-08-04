@@ -1,0 +1,200 @@
+{
+  "info": {
+    "_postman_id": "boletas-test-10-paralelo",
+    "name": "Boletas API — Test 10 en paralelo",
+    "description": "10 peticiones POST /api/boletas/pdf (una por alumno). Ejecuta la carpeta \"10 en paralelo\" con el Collection Runner y activa ejecución en paralelo.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://127.0.0.1:8000" },
+    { "key": "apiKey", "value": "TU_API_KEY_AQUI" }
+  ],
+  "item": [
+    {
+      "name": "10 en paralelo",
+      "item": [
+        {
+          "name": "01 RIAS grado 4",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/pdf" },
+              { "key": "X-API-Key", "value": "{{apiKey}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"curp\": \"RIAS151121MMCCVFA9\",\n  \"nivel\": \"primaria\",\n  \"grado\": 4\n}"
+            },
+            "url": "{{baseUrl}}/api/boletas/pdf"
+          }
+        },
+        {
+          "name": "02 TUGN grado 6",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/pdf" },
+              { "key": "X-API-Key", "value": "{{apiKey}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"curp\": \"TUGN130201MNERRKA5\",\n  \"nivel\": \"primaria\",\n  \"grado\": 6\n}"
+            },
+            "url": "{{baseUrl}}/api/boletas/pdf"
+          }
+        },
+        {
+          "name": "03 VEGK grado 6",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/pdf" },
+              { "key": "X-API-Key", "value": "{{apiKey}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"curp\": \"VEGK131028MMCLRRA0\",\n  \"nivel\": \"primaria\",\n  \"grado\": 6\n}"
+            },
+            "url": "{{baseUrl}}/api/boletas/pdf"
+          }
+        },
+        {
+          "name": "04 PAGC grado 3",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/pdf" },
+              { "key": "X-API-Key", "value": "{{apiKey}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"curp\": \"PAGC160622MMCLMRA1\",\n  \"nivel\": \"primaria\",\n  \"grado\": 3\n}"
+            },
+            "url": "{{baseUrl}}/api/boletas/pdf"
+          }
+        },
+        {
+          "name": "05 EUHE grado 5",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/pdf" },
+              { "key": "X-API-Key", "value": "{{apiKey}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"curp\": \"EUHE140617HMCGRRA6\",\n  \"nivel\": \"primaria\",\n  \"grado\": 5\n}"
+            },
+            "url": "{{baseUrl}}/api/boletas/pdf"
+          }
+        },
+        {
+          "name": "06 RIFC grado 6",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/pdf" },
+              { "key": "X-API-Key", "value": "{{apiKey}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"curp\": \"RIFC120613MMCSLLA3\",\n  \"nivel\": \"primaria\",\n  \"grado\": 6\n}"
+            },
+            "url": "{{baseUrl}}/api/boletas/pdf"
+          }
+        },
+        {
+          "name": "07 EAMJ grado 6",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/pdf" },
+              { "key": "X-API-Key", "value": "{{apiKey}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"curp\": \"EAMJ130131HMCNTSA4\",\n  \"nivel\": \"primaria\",\n  \"grado\": 6\n}"
+            },
+            "url": "{{baseUrl}}/api/boletas/pdf"
+          }
+        },
+        {
+          "name": "08 GODN grado 4",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/pdf" },
+              { "key": "X-API-Key", "value": "{{apiKey}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"curp\": \"GODN150611HMCNMKA5\",\n  \"nivel\": \"primaria\",\n  \"grado\": 4\n}"
+            },
+            "url": "{{baseUrl}}/api/boletas/pdf"
+          }
+        },
+        {
+          "name": "09 CALF grado 2",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/pdf" },
+              { "key": "X-API-Key", "value": "{{apiKey}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"curp\": \"CALF170814MMCRCRA0\",\n  \"nivel\": \"primaria\",\n  \"grado\": 2\n}"
+            },
+            "url": "{{baseUrl}}/api/boletas/pdf"
+          }
+        },
+        {
+          "name": "10 RIMC grado 2",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/pdf" },
+              { "key": "X-API-Key", "value": "{{apiKey}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"curp\": \"RIMC171117HMCSNHA7\",\n  \"nivel\": \"primaria\",\n  \"grado\": 2\n}"
+            },
+            "url": "{{baseUrl}}/api/boletas/pdf"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Una petición (con CSV)",
+      "item": [
+        {
+          "name": "POST boleta PDF (variables)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/pdf" },
+              { "key": "X-API-Key", "value": "{{apiKey}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"curp\": \"{{curp}}\",\n  \"nivel\": \"{{nivel}}\",\n  \"grado\": {{grado}}\n}"
+            },
+            "url": "{{baseUrl}}/api/boletas/pdf"
+          }
+        }
+      ]
+    }
+  ]
+}
