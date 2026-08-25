@@ -2,9 +2,12 @@
 
 namespace App\Services;
 
+use App\Exceptions\BoletaFolioInvalidoException;
+use App\Exceptions\BoletaFolioRequeridoException;
 use App\Repositories\InformixBoletaRepository;
 use App\Support\BoletaQueryMap;
 use App\Support\BoletaTemplateResolver;
+use App\Support\EscuelaParticular;
 use App\Support\SelloFromBoletaRow;
 use DateTimeImmutable;
 use Illuminate\Support\Facades\Log;
@@ -26,6 +29,7 @@ class BoletaService
         ?string $nivel = null,
         bool $skipDbExtras = false,
         ?string $cct = null,
+        ?string $folioBoleta = null,
     ): array {
         $profile = $this->profileEnabled();
         $t0 = microtime(true);
@@ -66,11 +70,16 @@ class BoletaService
             $match = $this->safeFindByCurpFromConfig($config, $curp, $grado, $nivel, $cct);
             $timings['informix_main_ms'] = (int) round((microtime(true) - $tQuery) * 1000);
             if ($match !== null) {
-                return $this->finalizeResult(
-                    $this->buildResult($curp, $key, $config, $match, [], $skipDbExtras, $timings),
+                return $this->deliverPdf(
+                    $curp,
+                    $key,
+                    $config,
+                    $match,
+                    $skipDbExtras,
+                    $timings,
                     $t0,
                     $profile,
-                    $skipDbExtras
+                    $folioBoleta
                 );
             }
 
@@ -93,11 +102,16 @@ class BoletaService
                     );
                     $timings['informix_main_ms'] += (int) round((microtime(true) - $tQuery) * 1000);
                     if ($tryMatch !== null) {
-                        return $this->finalizeResult(
-                            $this->buildResult($curp, $tryKey, $tryConfig, $tryMatch, [], $skipDbExtras, $timings),
+                        return $this->deliverPdf(
+                            $curp,
+                            $tryKey,
+                            $tryConfig,
+                            $tryMatch,
+                            $skipDbExtras,
+                            $timings,
                             $t0,
                             $profile,
-                            $skipDbExtras
+                            $folioBoleta
                         );
                     }
                 }
@@ -114,11 +128,16 @@ class BoletaService
                 $match = $this->safeFindByCurpFromConfig($config, $curp, $grado, $detected['nivel'], null);
                 $timings['informix_main_ms'] += (int) round((microtime(true) - $tQuery) * 1000);
                 if ($match !== null) {
-                    return $this->finalizeResult(
-                        $this->buildResult($curp, $key, $config, $match, [], $skipDbExtras, $timings),
+                    return $this->deliverPdf(
+                        $curp,
+                        $key,
+                        $config,
+                        $match,
+                        $skipDbExtras,
+                        $timings,
                         $t0,
                         $profile,
-                        $skipDbExtras
+                        $folioBoleta
                     );
                 }
             }
@@ -135,11 +154,16 @@ class BoletaService
             $match = $this->safeFindByCurpFromConfig($config, $curp, $grado, $config['nivel'] ?? $nivel, null);
             $timings['informix_main_ms'] += (int) round((microtime(true) - $tQuery) * 1000);
             if ($match !== null) {
-                return $this->finalizeResult(
-                    $this->buildResult($curp, $key, $config, $match, [], $skipDbExtras, $timings),
+                return $this->deliverPdf(
+                    $curp,
+                    $key,
+                    $config,
+                    $match,
+                    $skipDbExtras,
+                    $timings,
                     $t0,
                     $profile,
-                    $skipDbExtras
+                    $folioBoleta
                 );
             }
         }
@@ -154,6 +178,53 @@ class BoletaService
         }
 
         return "No se encontró información para CURP {$curp}";
+    }
+
+    /**
+     * @param  array<string, mixed>  $match
+     * @param  array<string, mixed>  $config
+     * @param  array<string, int>  $timings
+     * @return array<string, mixed>
+     */
+    private function deliverPdf(
+        string $curp,
+        string $key,
+        array $config,
+        array $match,
+        bool $skipDbExtras,
+        array $timings,
+        float $t0,
+        bool $profile,
+        ?string $folioBoleta,
+    ): array {
+        $this->assertFolioIfParticular($match, $folioBoleta);
+
+        return $this->finalizeResult(
+            $this->buildResult($curp, $key, $config, $match, [], $skipDbExtras, $timings),
+            $t0,
+            $profile,
+            $skipDbExtras
+        );
+    }
+
+    /**
+     * @param  array<string, mixed>  $match
+     */
+    private function assertFolioIfParticular(array $match, ?string $folioBoleta): void
+    {
+        if (!EscuelaParticular::esParticular(EscuelaParticular::claveFromRow($match))) {
+            return;
+        }
+
+        $capturado = EscuelaParticular::normalizeFolio((string) $folioBoleta);
+        if ($capturado === '') {
+            throw new BoletaFolioRequeridoException();
+        }
+
+        $registrado = EscuelaParticular::folioFromRow($match);
+        if (!EscuelaParticular::folioCoincide($capturado, $registrado)) {
+            throw new BoletaFolioInvalidoException();
+        }
     }
 
     /**

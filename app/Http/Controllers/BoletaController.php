@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Exceptions\BoletaFolioInvalidoException;
+use App\Exceptions\BoletaFolioRequeridoException;
 use App\Services\BoletaService;
 use PDO;
 use Barryvdh\DomPDF\Facade\Pdf;
@@ -104,6 +106,7 @@ class BoletaController extends Controller
             'nivel' => ['nullable', 'string', 'in:preescolar,primaria,secundaria'],
             'grado' => ['nullable', 'integer', 'min:1', 'max:6'],
             'cct' => ['nullable', 'string', 'min:3', 'max:50'],
+            'ofolioboleta' => ['nullable', 'string', 'max:40'],
         ]);
 
         $nivel = isset($validated['nivel']) ? strtolower(trim($validated['nivel'])) : null;
@@ -130,8 +133,11 @@ class BoletaController extends Controller
                 $grado,
                 $nivel,
                 $skipDbExtras,
-                $cct
+                $cct,
+                $validated['ofolioboleta'] ?? null
             );
+        } catch (BoletaFolioRequeridoException|BoletaFolioInvalidoException $e) {
+            abort(403, $e->getMessage());
         } catch (Throwable $e) {
             Log::warning('boleta.qr.consulta_failed', [
                 'curp' => strtoupper(trim($validated['curp'])),
@@ -168,6 +174,7 @@ class BoletaController extends Controller
             'grado' => ['required_unless:modo,curp_cct', 'nullable', 'integer', 'min:1', 'max:6'],
             'nivel' => ['required_unless:modo,curp_cct', 'nullable', 'string', 'in:preescolar,primaria,secundaria'],
             'cct' => ['nullable', 'required_if:modo,curp_cct', 'string', 'min:3', 'max:50'],
+            'ofolioboleta' => ['nullable', 'string', 'max:40'],
         ]);
 
         $modo = $validated['modo'] ?? 'curp';
@@ -196,8 +203,17 @@ class BoletaController extends Controller
                 $grado,
                 $nivel,
                 $skipDbExtras,
-                $cct
+                $cct,
+                $validated['ofolioboleta'] ?? null
             );
+        } catch (BoletaFolioRequeridoException $e) {
+            return back()->withErrors([
+                'ofolioboleta' => $e->getMessage(),
+            ])->withInput()->with('requiere_folio', true);
+        } catch (BoletaFolioInvalidoException $e) {
+            return back()->withErrors([
+                'ofolioboleta' => $e->getMessage(),
+            ])->withInput()->with('requiere_folio', true);
         } catch (Throwable $e) {
             Log::warning('boleta.web.consulta_failed', [
                 'curp' => strtoupper(trim($validated['curp'])),

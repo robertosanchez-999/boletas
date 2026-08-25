@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Exceptions\BoletaFolioInvalidoException;
+use App\Exceptions\BoletaFolioRequeridoException;
 use App\Services\BoletaService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -23,6 +25,7 @@ class BoletaApiController extends Controller
                 'nivel' => ['nullable', 'string', 'in:preescolar,primaria,secundaria'],
                 'grado' => ['nullable', 'integer', 'min:1', 'max:6'],
                 'cct' => ['nullable', 'string', 'min:3', 'max:50'],
+                'ofolioboleta' => ['nullable', 'string', 'max:40'],
             ]);
 
             $cct = isset($validated['cct']) ? trim($validated['cct']) : null;
@@ -38,7 +41,8 @@ class BoletaApiController extends Controller
                 $validated['grado'] ?? null,
                 $validated['nivel'] ?? null,
                 $skipDbExtras,
-                $cct
+                $cct,
+                $validated['ofolioboleta'] ?? null
             );
         } catch (ValidationException $e) {
             return response()->json([
@@ -50,6 +54,24 @@ class BoletaApiController extends Controller
                 ],
                 'request_id' => (string) $request->attributes->get('request_id', ''),
             ], 422);
+        } catch (BoletaFolioRequeridoException $e) {
+            return response()->json([
+                'ok' => false,
+                'error' => [
+                    'code' => 'FOLIO_REQUIRED',
+                    'message' => $e->getMessage(),
+                ],
+                'request_id' => (string) $request->attributes->get('request_id', ''),
+            ], 403);
+        } catch (BoletaFolioInvalidoException $e) {
+            return response()->json([
+                'ok' => false,
+                'error' => [
+                    'code' => 'FOLIO_INVALID',
+                    'message' => $e->getMessage(),
+                ],
+                'request_id' => (string) $request->attributes->get('request_id', ''),
+            ], 403);
         } catch (Throwable $e) {
             \Illuminate\Support\Facades\Log::error('boleta.api.generar_pdf_failed', [
                 'curp' => strtoupper(trim((string) ($request->input('curp', '')))),

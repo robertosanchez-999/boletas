@@ -524,6 +524,14 @@ button:disabled{
     display:block;
 }
 
+.folio-field{
+    display:none;
+}
+
+.folio-field.visible{
+    display:block;
+}
+
 .cct-hint{
     font-size:12px;
     color:#666;
@@ -872,6 +880,23 @@ button:disabled{
                 <p class="cct-hint">Ingresa la clave de tu escuela tal como aparece en tu credencial o constancia.</p>
             </div>
 
+            @php
+                $showFolio = session('requiere_folio') || $errors->has('ofolioboleta') || filled(old('ofolioboleta'));
+            @endphp
+            <div class="folio-field{{ $showFolio ? ' visible' : '' }}" id="folioField">
+                <label for="ofolioboleta">Folio de boleta</label>
+                <input
+                    type="text"
+                    name="ofolioboleta"
+                    id="ofolioboleta"
+                    value="{{ old('ofolioboleta') }}"
+                    placeholder="Como aparece en tu boleta, ej. BF15250012345"
+                    maxlength="40"
+                    autocomplete="off"
+                    @if ($showFolio) required @endif>
+                <p class="cct-hint">Escríbelo exactamente como viene impreso en el documento.</p>
+            </div>
+
             <button id="submitBtn" type="submit">
                 Consultar boleta
             </button>
@@ -951,6 +976,8 @@ const modoInput = document.getElementById('modo');
 const nivelGradoField = document.getElementById('nivelGradoField');
 const cctField = document.getElementById('cctField');
 const cctInput = document.getElementById('cct');
+const folioField = document.getElementById('folioField');
+const folioInput = document.getElementById('ofolioboleta');
 const tabButtons = document.querySelectorAll('.search-tab');
 
 const oldGrado = @json(old('grado'));
@@ -1053,6 +1080,9 @@ setModo(oldModo);
 form.addEventListener('submit', function() {
     if (modoInput.value === 'curp_cct') {
         cctInput.value = cctInput.value.trim().toUpperCase();
+    }
+    if (folioInput && folioField.classList.contains('visible')) {
+        folioInput.value = folioInput.value.trim().toUpperCase();
     }
 
     submitBtn.disabled = true;
